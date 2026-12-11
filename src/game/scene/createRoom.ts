@@ -2,21 +2,16 @@ import * as THREE from "three";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
 import { createCheckerTexture } from "./createCheckerTexture";
 
-export function createRoom() : THREE.Group {
+export function createRoom(floorWidth: number, floorDepth: number, floorThickness: number,
+     wallHeight: number, wallThickness: number) : THREE.Group {
     const room = new THREE.Group();
 
-    // floor dimensions
-    const floorWidth = 13; // x
-    const floorDepth = 9; // z
-    const floorThickness = 0.4; // y
 
-    // wall dimensions
-    const wallHeight = 2;
-    const wallThickness = 0.4;
 
     // roundedness
     const segments = 4;
     const radius = 0.1;
+    
     // Floor
     const floorGeometry = new RoundedBoxGeometry(
       floorWidth + wallThickness,
