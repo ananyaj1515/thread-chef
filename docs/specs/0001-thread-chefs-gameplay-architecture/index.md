@@ -1,7 +1,7 @@
 # 0001. Thread Chefs gameplay architecture
 
 **Date**: 2026-12-11
-**Status**: Proposed
+**Status**: Accepted
 
 ## Summary
 
