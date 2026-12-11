@@ -1,60 +1,115 @@
-import './style.css'
-import heroImg from './assets/hero.png'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+import "./style.css";
+import * as THREE from "three";
+import { createKitchen } from "./game/scene/createKitchen";
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+const app = document.querySelector<HTMLDivElement>("#app");
 
-<div class="ticks"></div>
+if (!app) {
+  throw new Error("Could not find #app");
+}
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+app.innerHTML = `
+  <main class="game-layout">
+    <section id="game-panel"></section>
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+    <aside id="algorithm-panel">
+      <h2>Algorithm</h2>
+      <p>Chef instructions will appear here</p>
+    </aside>
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+    <section id="timeline-panel">
+      <h2>Execution Timeline</h2>
+    </section>
+  </main>
+`;
+
+const gamePanel = document.querySelector<HTMLElement>("#game-panel");
+
+if (!gamePanel) {
+  throw new Error("Could not find #game-panel");
+}
+
+// Scene
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#d8c4b4");
+
+// Camera
+const aspect = gamePanel.clientWidth / gamePanel.clientHeight;
+const camera = new THREE.PerspectiveCamera(32, aspect, 0.1, 100);
+
+camera.position.set(0, 12.5, 15.5);
+camera.lookAt(0, 0.2, -0.5);
+
+// Renderer
+const renderer = new THREE.WebGLRenderer();
+
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+renderer.setSize(gamePanel.clientWidth, gamePanel.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+gamePanel.appendChild(renderer.domElement);
+
+// Lights
+const hemisphereLight = new THREE.HemisphereLight(
+  "#fff0d5",
+  "#9a6748",
+  1.3
+);
+
+scene.add(hemisphereLight);
+
+const directionalLight = new THREE.DirectionalLight(
+  "#ffc68d",
+  3.6
+);
+
+directionalLight.position.set(-5, 12, 9);
+directionalLight.castShadow = true;
+
+directionalLight.shadow.mapSize.set(2048, 2048);
+
+directionalLight.shadow.camera.left = -10;
+directionalLight.shadow.camera.right = 10;
+directionalLight.shadow.camera.top = 10;
+directionalLight.shadow.camera.bottom = -10;
+directionalLight.shadow.bias = -0.0005;
+directionalLight.shadow.normalBias = 0.03;
+directionalLight.shadow.radius = 4;
+
+scene.add(directionalLight);
+
+// Kitchen
+const kitchen = createKitchen();
+scene.add(kitchen);
+
+// Rendering
+function render(): void {
+  renderer.render(scene, camera);
+}
+
+renderer.setAnimationLoop(render);
+
+// Resize Handling
+function resizeGame(): void {
+  const width = gamePanel!.clientWidth;
+  const height = gamePanel!.clientHeight;
+  camera.aspect = width / height;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(width, height, false);
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+  );
+}
+
+const resizeObserver = new ResizeObserver(resizeGame);
+resizeObserver.observe(gamePanel);
+
+resizeGame();
