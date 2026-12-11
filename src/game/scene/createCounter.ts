@@ -10,7 +10,7 @@ export function createCounter() : THREE.Group {
     const baseGeometry = new RoundedBoxGeometry(
         3,
         baseHeight,
-        1.4,
+        0.7,
         4,
         0.1
     );
@@ -31,7 +31,7 @@ export function createCounter() : THREE.Group {
     const topGeometry = new RoundedBoxGeometry(
         3.2, 
         topHeight,
-        1.6,
+        0.9,
         4,
         0.12
     );
