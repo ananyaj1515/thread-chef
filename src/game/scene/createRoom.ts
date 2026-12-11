@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
 import { createCheckerTexture } from "./createCheckerTexture";
 
 export function createRoom() : THREE.Group {
@@ -13,11 +14,16 @@ export function createRoom() : THREE.Group {
     const wallHeight = 2;
     const wallThickness = 0.4;
 
+    // roundedness
+    const segments = 4;
+    const radius = 0.1;
     // Floor
-    const floorGeometry = new THREE.BoxGeometry(
+    const floorGeometry = new RoundedBoxGeometry(
       floorWidth + wallThickness,
       floorThickness,
-      floorDepth
+      floorDepth,
+      segments,
+      radius
     );
     const checkerTexture = createCheckerTexture();
     const floorMaterial = new THREE.MeshStandardMaterial({
@@ -34,10 +40,12 @@ export function createRoom() : THREE.Group {
     room.add(floor);
 
     // Walls
-    const backWallGeometry = new THREE.BoxGeometry(
-    floorWidth + (wallThickness),
-    wallHeight,
-    wallThickness
+    const backWallGeometry = new RoundedBoxGeometry(
+        floorWidth + (wallThickness),
+        wallHeight,
+        wallThickness,
+        segments,
+        radius
     );
 
     const wallMaterial = new THREE.MeshStandardMaterial({
@@ -54,10 +62,12 @@ export function createRoom() : THREE.Group {
     );
     room.add(backWall);
 
-    const wallGeometry = new THREE.BoxGeometry(
+    const wallGeometry = new RoundedBoxGeometry(
     wallThickness,
     wallHeight,
-    floorDepth
+    floorDepth,
+    segments,
+    radius
     );
 
     const leftWall = new THREE.Mesh(
