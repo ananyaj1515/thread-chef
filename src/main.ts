@@ -2,6 +2,7 @@ import "./style.css";
 import * as THREE from "three";
 import { createKitchen } from "./game/scene/createKitchen";
 import { renderPlanningPanel } from "./game/ui/renderPlanningPanel";
+import { renderTimelinePanel } from "./game/ui/renderTimelinePanel";
 import type { ScheduleEntry } from "./game/engine";
 import { level0 } from "./game/levels/level0";
 import { appendInstruction } from "./game/engine";
@@ -43,14 +44,31 @@ const planningPanel = algorithmPanel;
 
 let schedule: ScheduleEntry[] = [];
 
-function renderPlanning(): void {
+
+
+
+const timelinePanel = document.querySelector<HTMLElement>("#timeline-panel");
+
+if (!timelinePanel) {
+  throw new Error("Could not find #timeline-panel");
+}
+
+const executionTimline = timelinePanel;
+
+function renderPlanningInterface(): void {
   planningPanel.innerHTML = `
     <h2>Plan the shift </h2>
     ${renderPlanningPanel(level0, schedule)}
   `
+
+  executionTimline.innerHTML = `
+    <h2>Execution Timeline </h2>
+    ${renderTimelinePanel(level0, schedule)}
+  `
 }
 
-renderPlanning();
+renderPlanningInterface();
+
 
 planningPanel.addEventListener(
   "click",
@@ -82,7 +100,7 @@ planningPanel.addEventListener(
       instructionId
     );
 
-    renderPlanning(); // update the algorithm panel after updated plan
+    renderPlanningInterface(); // update the algorithm panel after updated plan
 
   }
 )
