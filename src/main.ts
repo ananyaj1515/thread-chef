@@ -1,6 +1,6 @@
 import "./style.css";
 import * as THREE from "three";
-
+import { createCheckerTexture } from "./game/createCheckerTexture";
 const app = document.querySelector<HTMLDivElement>("#app");
 
 if (!app) {
@@ -71,58 +71,8 @@ const directionalLight = new THREE.DirectionalLight(
 directionalLight.position.set(4, 8, 4);
 scene.add(directionalLight);
 
-function createCheckerTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 128;
-  canvas.height = 128;
-
-  const context = canvas.getContext("2d");
-
-  if (!context) {
-    throw new Error("Could not find checker texture creator");
-  }
-
-  const lightTile = "#f2d6b3";
-  const darkTile = "#d9aa7c";
-  const tileSize = 64;
-
-  context.fillStyle = lightTile;
-  context.fillRect(0, 0, tileSize, tileSize);
-  context.fillRect(
-    tileSize,
-    tileSize,
-    tileSize,
-    tileSize
-  );
-
-  context.fillStyle = darkTile;
-  context.fillRect(
-    tileSize,
-    0,
-    tileSize,
-    tileSize
-  );
-  context.fillRect(
-    0,
-    tileSize,
-    tileSize,
-    tileSize
-  );
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-
-  texture.repeat.set(6,4);
-
-  texture.magFilter = THREE.NearestFilter;
-  texture.colorSpace = THREE.SRGBColorSpace;
-
-  return texture;
-}
-
+// make floor
 const floorGeometry = new THREE.BoxGeometry(12, 0.4, 8);
-
 const checkerTexture = createCheckerTexture();
 const floorMaterial = new THREE.MeshStandardMaterial({
   map: checkerTexture,
