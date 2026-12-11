@@ -1,6 +1,10 @@
 import "./style.css";
 import * as THREE from "three";
 import { createKitchen } from "./game/scene/createKitchen";
+import { renderPlanningPanel } from "./game/ui/renderPlanningPanel";
+import type { ScheduleEntry } from "./game/engine";
+import { level0 } from "./game/levels/level0";
+import { appendInstruction } from "./game/engine";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 
@@ -28,6 +32,60 @@ const gamePanel = document.querySelector<HTMLElement>("#game-panel");
 if (!gamePanel) {
   throw new Error("Could not find #game-panel");
 }
+
+const algorithmPanel = document.querySelector<HTMLElement>("#algorithm-panel");
+
+if (!algorithmPanel) {
+  throw new Error("Could not find #algorithm-panel");
+}
+
+const planningPanel = algorithmPanel;
+
+let schedule: ScheduleEntry[] = [];
+
+function renderPlanning(): void {
+  planningPanel.innerHTML = `
+    <h2>Plan the shift </h2>
+    ${renderPlanningPanel(level0, schedule)}
+  `
+}
+
+renderPlanning();
+
+planningPanel.addEventListener(
+  "click",
+  (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+
+    const button = target.closest<HTMLButtonElement>(
+      ".instruction-card"
+    );
+
+    if (!button || button.disabled) {
+      return;
+    }
+
+    const chefId = button.dataset.chefId;
+    const instructionId = button.dataset.instructionId;
+
+    if (!chefId || !instructionId) {
+      return;
+    }
+
+    schedule = appendInstruction(
+      schedule,
+      level0,
+      chefId,
+      instructionId
+    );
+
+    renderPlanning(); // update the algorithm panel after updated plan
+
+  }
+)
 
 // Scene
 const scene = new THREE.Scene();
