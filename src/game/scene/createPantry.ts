@@ -1,8 +1,14 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from
   "three/addons/geometries/RoundedBoxGeometry.js";
+import { createIngredient } from "./createIngredient";
 
-export function createPantry(): THREE.Group {
+export type PantryIngredient = {
+  modelPath: string;
+  height?: number;
+};
+
+export function createPantry(ingredients: PantryIngredient[] = []): THREE.Group {
   const pantry = new THREE.Group();
   pantry.name = "pantry";
 
@@ -154,6 +160,48 @@ export function createPantry(): THREE.Group {
   pantry.add(top);
   pantry.add(bottom);
   pantry.add(back);
+
+  // Fill each pantry level from left to right.
+  const ingredientShelfLevels = [
+    frameThickness,
+    ...shelfLevels.map(
+      (shelfLevel) => shelfLevel + shelfThickness / 2
+    ),
+  ];
+
+  const ingredientsPerShelf = 3;
+  const ingredientSpacing = 1.1;
+
+  ingredients.forEach((ingredientData, index) => {
+    const shelfIndex = Math.floor(index / ingredientsPerShelf);
+
+    if (shelfIndex >= ingredientShelfLevels.length) {
+      console.warn(
+        `There is no pantry space for ${ingredientData.modelPath}`
+      );
+      return;
+    }
+
+    const firstIndexOnShelf = shelfIndex * ingredientsPerShelf;
+    const indexOnShelf = index - firstIndexOnShelf;
+    const itemsOnShelf = Math.min(
+      ingredientsPerShelf,
+      ingredients.length - firstIndexOnShelf
+    );
+
+    const ingredient = createIngredient(
+      ingredientData.modelPath,
+      ingredientData.height ?? 0.45
+    );
+
+    ingredient.position.set(
+      (indexOnShelf - (itemsOnShelf - 1) / 2) * ingredientSpacing,
+      ingredientShelfLevels[shelfIndex],
+      0.15
+    );
+
+    pantry.add(ingredient);
+  });
 
   return pantry;
 }

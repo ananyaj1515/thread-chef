@@ -36,7 +36,20 @@ export function createKitchen() : THREE.Group {
     kitchen.add(rightCounter);
 
     // Pantry
-    const pantry = createPantry();
+    const pantry = createPantry([
+        {
+            modelPath: "/assets/food/tomato.glb",
+            height: 0.45,
+        },
+        {
+            modelPath: "/assets/food/bottle-oil.glb",
+            height: 0.45,
+        },
+        {
+            modelPath: "/assets/food/pizza-box.glb",
+            height: 0.45,
+        },
+    ]);
     pantry.position.z =  (- floorDepth / 2) + wallThickness * 2;
     kitchen.add(pantry);
 
