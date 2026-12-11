@@ -14,9 +14,14 @@ export function renderPlanningPanel(level: LevelDefinition, schedule: ScheduleEn
                     }
                 );
                 const isNext = instruction.id === nextInstruction?.id;
+                const cardState = isScheduled
+                    ? "is-complete"
+                    : isNext
+                        ? "is-next"
+                        : "is-locked";
                 return `
                     <button
-                        class="instruction-card"
+                        class="instruction-card ${cardState}"
                         data-chef-id="${chef.id}"
                         data-instruction-id="${instruction.id}"
                         ${isNext ? "" : "disabled"}
@@ -29,8 +34,11 @@ export function renderPlanningPanel(level: LevelDefinition, schedule: ScheduleEn
             .join("");
             
             return `
-                <section class="chef-instructions">
-                <h3 style="color: ${chef.color}">
+                <section
+                    class="chef-instructions"
+                    style="--chef-color: ${chef.color}"
+                >
+                <h3>
                     ${chef.name}
                 </h3>
 
