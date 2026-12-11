@@ -38,10 +38,12 @@ Create the data definitions and pure state transitions that every level will sha
 **Done when:** Level 0 can create its initial game state, validate a complete schedule, execute its four operation types, produce execution events, and reset deterministically.
 
 - [x] Decide the architecture (spec): `/architect gameplay architecture`
-- [ ] Scaffold from the decision: `/develop gameplay engine foundation`
+- [x] Scaffold from the decision: `/develop gameplay engine foundation`
 - [ ] Verify it: `/check verify gameplay engine foundation`
 
 Spec [0001](../specs/0001-thread-chefs-gameplay-architecture/index.md)
+
+Code in `src/game/engine/`, `src/game/levels/level0.ts`, and `test/engine.test.mjs`
 
 ## Release 1: Smallest playable level
 
