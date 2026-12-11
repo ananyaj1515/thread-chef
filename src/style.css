@@ -59,6 +59,7 @@ body {
   grid-row: 1 / span 2;
 
   padding: 24px;
+  overflow-y: auto;
   border-radius: 16px;
   background: white;
 }
@@ -68,6 +69,7 @@ body {
   grid-row: 2;
 
   padding: 16px 24px;
+  overflow: auto;
   border-radius: 16px;
   background: white;
 }
@@ -75,3 +77,166 @@ body {
 h2 {
   margin-top: 0;
 }
+
+.timeline-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: max-content;
+  margin-bottom: 12px;
+}
+
+.timeline-header h2 {
+  margin-bottom: 2px;
+}
+
+.playback-status {
+  margin: 0;
+  color: #746b65;
+  font-size: 0.82rem;
+}
+
+.planning-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.planning-controls button {
+  padding: 8px 14px;
+  color: #4b4541;
+  font: inherit;
+  font-weight: 650;
+  border: 1px solid #d8cdc4;
+  border-radius: 9px;
+  background: #fffaf6;
+  cursor: pointer;
+}
+
+.planning-controls button:hover:not(:disabled) {
+  background: #f8eee6;
+}
+
+.planning-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.planning-controls .play-button {
+  color: white;
+  border-color: #c45f2a;
+  background: #d96d32;
+}
+
+.planning-controls .play-button:hover:not(:disabled) {
+  background: #bf5625;
+}
+
+.chef-instructions {
+  margin-bottom: 28px;
+}
+
+.chef-instructions:last-child {
+  margin-bottom: 0;
+}
+
+.chef-instructions h3 {
+  margin: 0 0 12px;
+  color: var(--chef-color);
+  font-size: 1rem;
+}
+
+.instruction-list {
+  display: grid;
+  gap: 8px;
+}
+
+.instruction-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 14px;
+  color: #4b4541;
+  font: inherit;
+  text-align: left;
+  border: 1px solid color-mix(in srgb, var(--chef-color) 35%, #e5ddd5);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--chef-color) 5%, #fffaf6);
+  transition:
+    transform 120ms ease,
+    border-color 120ms ease,
+    background 120ms ease;
+}
+
+.instruction-card.is-next {
+  cursor: pointer;
+  color: color-mix(in srgb, var(--chef-color) 75%, #1f1a17);
+  border-color: var(--chef-color);
+  background: color-mix(in srgb, var(--chef-color) 14%, white);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--chef-color) 18%, transparent);
+}
+
+.instruction-card.is-next:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--chef-color) 22%, white);
+}
+
+.instruction-card.is-complete {
+  color: color-mix(in srgb, var(--chef-color) 75%, #28332b);
+  border-color: color-mix(in srgb, var(--chef-color) 55%, #b9d8bf);
+  background: color-mix(in srgb, var(--chef-color) 12%, #edf7ef);
+  opacity: 1;
+}
+
+.instruction-card.is-locked {
+  color: #9e9690;
+  border-color: color-mix(in srgb, var(--chef-color) 18%, #ddd6d0);
+  background: color-mix(in srgb, var(--chef-color) 3%, #f5f1ed);
+  opacity: 0.65;
+}
+
+.instruction-card:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--chef-color) 65%, white);
+  outline-offset: 2px;
+}
+
+.timeline-list {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-entry {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 170px;
+  padding: 12px 16px;
+  border: 1px solid #e6ddd5;
+  border-radius: 12px;
+  background: #fffaf6;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.timeline-entry.is-active {
+  transform: translateY(-2px);
+  border-color: #d96d32;
+  box-shadow: 0 5px 16px rgb(217 109 50 / 24%);
+}
+
+.timeline-entry:not(:last-child)::after {
+  content: "→";
+  margin-left: 12px;
+  color: #9a8f87;
+}
+
