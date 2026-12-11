@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { createCounter } from "./createCounter";
 import { createRoom } from "./createRoom";
 import { createPantry } from "./createPantry";
+import { createChef } from "./createChef";
 
 export function createKitchen() : THREE.Group {
 
@@ -52,6 +53,16 @@ export function createKitchen() : THREE.Group {
     ]);
     pantry.position.z =  (- floorDepth / 2) + wallThickness * 2;
     kitchen.add(pantry);
+
+    // Chefs
+    const chefA = createChef("chef-a", "#4f8fd8");
+    chefA.position.set(-2.5, 0, 0.5)
+
+    const chefB = createChef("chef-b", "#e98245")
+    chefB.position.set(2.5, 0, 0.5)
+
+    kitchen.add(chefA);
+    kitchen.add(chefB);
 
     return kitchen;
 }
