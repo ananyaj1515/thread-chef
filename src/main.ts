@@ -35,10 +35,11 @@ scene.background = new THREE.Color("#d8c4b4");
 
 // Camera
 const aspect = gamePanel.clientWidth / gamePanel.clientHeight;
-const camera = new THREE.PerspectiveCamera(34, aspect, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(32, aspect, 0.1, 100);
 
 camera.position.set(0, 12.5, 15.5);
 camera.lookAt(0, 0.2, -0.5);
+
 // Renderer
 const renderer = new THREE.WebGLRenderer();
 
@@ -112,7 +113,7 @@ const floor = new THREE.Mesh(
 floor.position.set(0, -floorThickness / 2, 0);
 scene.add(floor);
 
-// Back Wall
+// Walls
 const backWallGeometry = new THREE.BoxGeometry(
   floorWidth + (wallThickness),
   wallHeight,
@@ -128,15 +129,10 @@ const backWall = new THREE.Mesh(
   backWallGeometry,
   wallMaterial
 );
-
-
 backWall.position.set(
   0, wallHeight / 2, -floorDepth / 2
 );
-
 scene.add(backWall);
-
-// Left Wall
 
 const wallGeometry = new THREE.BoxGeometry(
   wallThickness,
@@ -172,7 +168,6 @@ rightWall.position.set(
 scene.add(rightWall);
 
 // Rendering
-
 function render(): void {
   renderer.render(scene, camera);
 }
@@ -180,7 +175,6 @@ function render(): void {
 renderer.setAnimationLoop(render);
 
 // Resize Handling
-
 function resizeGame(): void {
   const width = gamePanel!.clientWidth;
   const height = gamePanel!.clientHeight;

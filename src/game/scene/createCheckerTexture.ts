@@ -11,8 +11,8 @@ export function createCheckerTexture(): THREE.CanvasTexture {
     throw new Error("Could not find checker texture creator");
   }
 
-  const lightTile = "#f2d6b3";
-  const darkTile = "#d9aa7c";
+  const lightTile = "#f7dfc2";
+  const darkTile = "#ae8461";
   const tileSize = 64;
 
   context.fillStyle = lightTile;
