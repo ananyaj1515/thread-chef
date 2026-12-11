@@ -1,6 +1,10 @@
 import type { LevelDefinition, ScheduleEntry } from "../engine";
 
-export function renderTimelinePanel(level: LevelDefinition, schedule: ScheduleEntry[]): string {
+export function renderTimelinePanel(
+    level: LevelDefinition,
+    schedule: ScheduleEntry[],
+    activeInstructionId: string | null = null,
+): string {
     if (schedule.length == 0) {
         return "<p>No instructions scheduled yet.</p>"
     }
@@ -19,7 +23,7 @@ export function renderTimelinePanel(level: LevelDefinition, schedule: ScheduleEn
                     }
                     
                     return `
-                        <li class="timeline-entry">
+                        <li class="timeline-entry ${entry.instructionId === activeInstructionId ? "is-active" : ""}">
                             <span style="color: ${chef.color}">
                                 ${chef.name}
                             </span>

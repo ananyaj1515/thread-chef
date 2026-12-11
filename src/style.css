@@ -69,13 +69,67 @@ body {
   grid-row: 2;
 
   padding: 16px 24px;
-  overflow-x: auto;
+  overflow: auto;
   border-radius: 16px;
   background: white;
 }
 
 h2 {
   margin-top: 0;
+}
+
+.timeline-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: max-content;
+  margin-bottom: 12px;
+}
+
+.timeline-header h2 {
+  margin-bottom: 2px;
+}
+
+.playback-status {
+  margin: 0;
+  color: #746b65;
+  font-size: 0.82rem;
+}
+
+.planning-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.planning-controls button {
+  padding: 8px 14px;
+  color: #4b4541;
+  font: inherit;
+  font-weight: 650;
+  border: 1px solid #d8cdc4;
+  border-radius: 9px;
+  background: #fffaf6;
+  cursor: pointer;
+}
+
+.planning-controls button:hover:not(:disabled) {
+  background: #f8eee6;
+}
+
+.planning-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.planning-controls .play-button {
+  color: white;
+  border-color: #c45f2a;
+  background: #d96d32;
+}
+
+.planning-controls .play-button:hover:not(:disabled) {
+  background: #bf5625;
 }
 
 .chef-instructions {
@@ -168,6 +222,16 @@ h2 {
   border: 1px solid #e6ddd5;
   border-radius: 12px;
   background: #fffaf6;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.timeline-entry.is-active {
+  transform: translateY(-2px);
+  border-color: #d96d32;
+  box-shadow: 0 5px 16px rgb(217 109 50 / 24%);
 }
 
 .timeline-entry:not(:last-child)::after {
@@ -176,36 +240,3 @@ h2 {
   color: #9a8f87;
 }
 
-#timeline-panel {
-  overflow-x: auto;
-}
-
-.timeline-list {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.timeline-entry {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-
-  min-width: 170px;
-  padding: 12px 16px;
-
-  border: 1px solid #e6ddd5;
-  border-radius: 12px;
-  background: #fffaf6;
-}
-
-.timeline-entry:not(:last-child)::after {
-  content: "→";
-  margin-left: 12px;
-  color: #9a8f87;
-}

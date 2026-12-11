@@ -11,6 +11,7 @@ import {
   validateSchedule,
 } from "../src/game/engine/index.ts";
 import { level0 } from "../src/game/levels/level0.ts";
+import { runPlayback } from "../src/game/playback/runPlayback.ts";
 
 function createCompleteSchedule() {
   let schedule = [];
@@ -95,4 +96,23 @@ test("a rejected resource operation is atomic and records an explanation", () =>
   assert.equal(result.events[0].type, "operation-rejected");
   assert.equal(result.events[0].details.resourceId, "tomato");
   assert.equal(result.events[0].details.availableQuantity, 0);
+});
+
+test("playback presents execution events sequentially", async () => {
+  const presentedEventIds = [];
+
+  const result = await runPlayback(
+    level0,
+    createCompleteSchedule(),
+    async (event) => {
+      presentedEventIds.push(event.id);
+      await Promise.resolve();
+    },
+  );
+
+  assert.equal(result.state.phase, "completed");
+  assert.deepEqual(
+    presentedEventIds,
+    result.events.map((event) => event.id),
+  );
 });

@@ -3,9 +3,15 @@ import * as THREE from "three";
 import { createKitchen } from "./game/scene/createKitchen";
 import { renderPlanningPanel } from "./game/ui/renderPlanningPanel";
 import { renderTimelinePanel } from "./game/ui/renderTimelinePanel";
-import type { ScheduleEntry } from "./game/engine";
+import {
+  appendInstruction,
+  clearSchedule,
+  isScheduleComplete,
+  undoLastEntry,
+} from "./game/engine";
+import type { ExecutionEvent, ScheduleEntry } from "./game/engine";
 import { level0 } from "./game/levels/level0";
-import { appendInstruction } from "./game/engine";
+import { runPlayback } from "./game/playback/runPlayback";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 
@@ -43,8 +49,9 @@ if (!algorithmPanel) {
 const planningPanel = algorithmPanel;
 
 let schedule: ScheduleEntry[] = [];
-
-
+let isPlaying = false;
+let activeInstructionId: string | null = null;
+let playbackMessage = "Build a complete schedule to start playback.";
 
 
 const timelinePanel = document.querySelector<HTMLElement>("#timeline-panel");
@@ -53,18 +60,39 @@ if (!timelinePanel) {
   throw new Error("Could not find #timeline-panel");
 }
 
-const executionTimline = timelinePanel;
+const executionTimeline = timelinePanel;
 
 function renderPlanningInterface(): void {
+  const hasEntries = schedule.length > 0;
+  const canPlay = isScheduleComplete(level0, schedule);
+
   planningPanel.innerHTML = `
     <h2>Plan the shift </h2>
-    ${renderPlanningPanel(level0, schedule)}
-  `
+    ${renderPlanningPanel(level0, schedule, isPlaying)}
+  `;
 
-  executionTimline.innerHTML = `
-    <h2>Execution Timeline </h2>
-    ${renderTimelinePanel(level0, schedule)}
-  `
+  executionTimeline.innerHTML = `
+    <header class="timeline-header">
+      <div>
+        <h2>Execution Timeline</h2>
+        <p class="playback-status" aria-live="polite">${playbackMessage}</p>
+      </div>
+
+      <div class="planning-controls">
+        <button type="button" data-action="undo" ${hasEntries && !isPlaying ? "" : "disabled"}>
+          Undo
+        </button>
+        <button type="button" data-action="clear" ${hasEntries && !isPlaying ? "" : "disabled"}>
+          Clear
+        </button>
+        <button type="button" class="play-button" data-action="play" ${canPlay && !isPlaying ? "" : "disabled"}>
+          ${isPlaying ? "Playing…" : "Play"}
+        </button>
+      </div>
+    </header>
+
+    ${renderTimelinePanel(level0, schedule, activeInstructionId)}
+  `;
 }
 
 renderPlanningInterface();
@@ -73,6 +101,10 @@ renderPlanningInterface();
 planningPanel.addEventListener(
   "click",
   (event) => {
+    if (isPlaying) {
+      return;
+    }
+
     const target = event.target;
     if (!(target instanceof Element)) {
       return;
@@ -103,7 +135,69 @@ planningPanel.addEventListener(
     renderPlanningInterface(); // update the algorithm panel after updated plan
 
   }
-)
+);
+
+function wait(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
+async function playCurrentSchedule(): Promise<void> {
+  if (isPlaying || !isScheduleComplete(level0, schedule)) {
+    return;
+  }
+
+  isPlaying = true;
+  playbackMessage = "Starting playback…";
+  renderPlanningInterface();
+
+  const result = await runPlayback(
+    level0,
+    schedule,
+    async (event: ExecutionEvent) => {
+      activeInstructionId = event.type === "operation-completed"
+        ? event.instructionId
+        : null;
+      playbackMessage = event.message;
+      renderPlanningInterface();
+      await wait(500);
+    },
+  );
+
+  isPlaying = false;
+  activeInstructionId = null;
+  playbackMessage = result.state.phase === "completed"
+    ? "Shift completed successfully."
+    : result.events.at(-1)?.message ?? "Playback stopped.";
+  renderPlanningInterface();
+}
+
+executionTimeline.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) {
+    return;
+  }
+
+  const button = target.closest<HTMLButtonElement>("button[data-action]");
+  if (!button || button.disabled || isPlaying) {
+    return;
+  }
+
+  switch (button.dataset.action) {
+    case "undo":
+      schedule = undoLastEntry(schedule);
+      playbackMessage = "Removed the latest instruction.";
+      renderPlanningInterface();
+      break;
+    case "clear":
+      schedule = clearSchedule();
+      playbackMessage = "Schedule cleared.";
+      renderPlanningInterface();
+      break;
+    case "play":
+      void playCurrentSchedule();
+      break;
+  }
+});
 
 // Scene
 const scene = new THREE.Scene();
