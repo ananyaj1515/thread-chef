@@ -12,6 +12,7 @@ import {
 import type { ExecutionEvent, ScheduleEntry } from "./game/engine";
 import { level0 } from "./game/levels/level0";
 import { runPlayback } from "./game/playback/runPlayback";
+import { presentExecutionEvent } from "./game/presentation/presentExecutionEvent";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 
@@ -137,10 +138,6 @@ planningPanel.addEventListener(
   }
 );
 
-function wait(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
-}
-
 async function playCurrentSchedule(): Promise<void> {
   if (isPlaying || !isScheduleComplete(level0, schedule)) {
     return;
@@ -157,9 +154,10 @@ async function playCurrentSchedule(): Promise<void> {
       activeInstructionId = event.type === "operation-completed"
         ? event.instructionId
         : null;
+      
       playbackMessage = event.message;
       renderPlanningInterface();
-      await wait(500);
+      await presentExecutionEvent(kitchen, event);
     },
   );
 
