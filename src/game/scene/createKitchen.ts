@@ -48,14 +48,17 @@ export function createKitchen() : THREE.Group {
     // Pantry
     const pantry = createPantry([
         {
+            id: "tomato",
             modelPath: "/assets/food/tomato.glb",
             height: 0.45,
         },
         {
+            id: "oil",
             modelPath: "/assets/food/bottle-oil.glb",
             height: 0.45,
         },
         {
+            id: "pizza-box",
             modelPath: "/assets/food/pizza-box.glb",
             height: 0.45,
         },

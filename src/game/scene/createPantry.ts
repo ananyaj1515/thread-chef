@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from
 import { createIngredient } from "./createIngredient";
 
 export type PantryIngredient = {
+  id: string;
   modelPath: string;
   height?: number;
 };
@@ -193,6 +194,8 @@ export function createPantry(ingredients: PantryIngredient[] = []): THREE.Group 
       ingredientData.modelPath,
       ingredientData.height ?? 0.45
     );
+
+    ingredient.name = `resource:${ingredientData.id}`;
 
     ingredient.position.set(
       (indexOnShelf - (itemsOnShelf - 1) / 2) * ingredientSpacing,
