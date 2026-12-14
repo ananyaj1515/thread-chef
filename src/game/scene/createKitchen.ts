@@ -16,6 +16,15 @@ export function createKitchen() : THREE.Group {
 
     const kitchen = new THREE.Group();
 
+    function createLocationAnchor(id: string, x: number, z: number) : THREE.Object3D { // y is to 0
+        const anchor = new THREE.Object3D();
+
+        anchor.name = `location:${id}`;
+        anchor.position.set(x, 0, z);
+
+        return anchor;
+    }
+
     // Room
     const room = createRoom(
         floorWidth,
@@ -64,5 +73,14 @@ export function createKitchen() : THREE.Group {
     kitchen.add(chefA);
     kitchen.add(chefB);
 
+    // add anchors
+    kitchen.add(
+        createLocationAnchor("chef-a-start", -2.5, 0.5),
+        createLocationAnchor("chef-b-start", 2.5, 0.5),
+        createLocationAnchor("pantry-left", -0.9, -2.8),
+        createLocationAnchor("pantry-right", 0.9, -2.8),
+        createLocationAnchor("counter-a", -2.5, 0.5),
+        createLocationAnchor("counter-b", 2.5, 0.5),
+    );
     return kitchen;
 }
