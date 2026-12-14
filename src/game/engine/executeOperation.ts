@@ -129,7 +129,22 @@ export function executeOperation(
       break;
     }
     case "prepare-dish": {
+      const heldResource = Object.entries(chefState.heldResources).find(
+        ([, quantity]) => quantity > 0,
+      );
+
+      if (!heldResource) {
+        return reject(state, context, "Chef has no ingredient to prepare.", {
+          locationId: chefState.locationId,
+          heldResources: chefState.heldResources,
+        });
+      }
+
       nextChef = advanceChef(chefState, { status: "working" });
+      details = {
+        resourceId: heldResource[0],
+        locationId: chefState.locationId,
+      };
       break;
     }
     case "finish": {

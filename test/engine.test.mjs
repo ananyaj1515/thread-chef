@@ -29,7 +29,7 @@ test("Level 0 creates deterministic initial state", () => {
   assert.deepEqual(resetLevel(level0), initial);
   assert.equal(initial.phase, "planning");
   assert.equal(initial.resources.tomato.quantity, 1);
-  assert.equal(initial.resources.oil.quantity, 1);
+  assert.equal(initial.resources.broccoli.quantity, 1);
   assert.equal(initial.chefs["chef-a"].locationId, "chef-a-start");
   assert.equal(initial.chefs["chef-b"].locationId, "chef-b-start");
 });
@@ -50,15 +50,31 @@ test("a complete Level 0 schedule executes all four operation types", () => {
   assert.equal(result.state.phase, "completed");
   assert.equal(result.state.currentScheduleIndex, 10);
   assert.equal(result.state.resources.tomato.quantity, 0);
-  assert.equal(result.state.resources.oil.quantity, 0);
+  assert.equal(result.state.resources.broccoli.quantity, 0);
   assert.equal(result.state.chefs["chef-a"].locationId, "counter-a");
   assert.equal(result.state.chefs["chef-b"].locationId, "counter-b");
   assert.equal(result.state.chefs["chef-a"].heldResources.tomato, 1);
-  assert.equal(result.state.chefs["chef-b"].heldResources.oil, 1);
+  assert.equal(result.state.chefs["chef-b"].heldResources.broccoli, 1);
   assert.equal(result.state.chefs["chef-a"].status, "finished");
   assert.equal(result.state.chefs["chef-b"].status, "finished");
   assert.equal(result.events.length, 11);
   assert.equal(result.events.at(-1).type, "level-completed");
+
+  const chefAPrepareEvent = result.events.find(
+    (event) =>
+      event.chefId === "chef-a" &&
+      event.details.operationType === "prepare-dish",
+  );
+  const chefBPrepareEvent = result.events.find(
+    (event) =>
+      event.chefId === "chef-b" &&
+      event.details.operationType === "prepare-dish",
+  );
+
+  assert.equal(chefAPrepareEvent.details.resourceId, "tomato");
+  assert.equal(chefAPrepareEvent.details.locationId, "counter-a");
+  assert.equal(chefBPrepareEvent.details.resourceId, "broccoli");
+  assert.equal(chefBPrepareEvent.details.locationId, "counter-b");
 });
 
 test("a rejected resource operation is atomic and records an explanation", () => {

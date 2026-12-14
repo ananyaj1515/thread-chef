@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { ExecutionEvent } from "../engine";
 import { animateChefMove } from "./animateChefMove";
 import { animateResourcePickup } from "./animateResourcePickup";
-import { animateChefWork } from "./animateChefWork";
+import { animatePrepareDish } from "./animatePrepareDish";
 
 function wait(milliseconds: number): Promise<void> {
     return new Promise((resolve) => {
@@ -38,7 +38,14 @@ export async function presentExecutionEvent(kitchen:THREE.Group, event: Executio
     }
 
     if (operationType == "prepare-dish") {
-        await animateChefWork(kitchen, event.chefId);
+        const resourceId = event.details.resourceId;
+        const counterId = event.details.locationId;
+
+        if (typeof resourceId !== "string" || typeof counterId !== "string") {
+            throw new Error("Prepare event is missing its resource or counter ID");
+        }
+
+        await animatePrepareDish(kitchen, event.chefId, resourceId, counterId);
         return;
     }
     await wait(400);
