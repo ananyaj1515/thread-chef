@@ -36,10 +36,10 @@ export function createKitchen() : THREE.Group {
     kitchen.add(room)
 
     // Counters
-    const leftCounter = createCounter();
+    const leftCounter = createCounter("counter-a");
     leftCounter.position.set(-2.5, 0, 1.5);
 
-    const rightCounter = createCounter();
+    const rightCounter = createCounter("counter-b");
     rightCounter.position.set(2.5, 0, 1.5);
 
     kitchen.add(leftCounter);
@@ -53,8 +53,8 @@ export function createKitchen() : THREE.Group {
             height: 0.45,
         },
         {
-            id: "oil",
-            modelPath: "/assets/food/bottle-oil.glb",
+            id: "broccoli",
+            modelPath: "/assets/food/broccoli.glb",
             height: 0.45,
         },
         {

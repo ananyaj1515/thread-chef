@@ -7,7 +7,7 @@ function createChef(
   startLocationId: string,
   pantryLocationId: string,
   counterLocationId: string,
-  resourceId: "tomato" | "oil",
+  resourceId: "tomato" | "broccoli",
 ): ChefDefinition {
   return {
     id,
@@ -58,10 +58,10 @@ export const level0: LevelDefinition = {
   ],
   chefs: [
     createChef("chef-a", "Chef A", "#f97316", "chef-a-start", "pantry-left", "counter-a", "tomato"),
-    createChef("chef-b", "Chef B", "#0ea5e9", "chef-b-start", "pantry-right", "counter-b", "oil"),
+    createChef("chef-b", "Chef B", "#0ea5e9", "chef-b-start", "pantry-right", "counter-b", "broccoli"),
   ],
   resources: [
-    { id: "oil", label: "Olive Oil", initialQuantity: 1 },
+    { id: "broccoli", label: "Broccoli", initialQuantity: 1 },
     { id: "tomato", label: "Tomato", initialQuantity: 1 },
   ],
 };

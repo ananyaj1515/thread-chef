@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { ExecutionEvent } from "../engine";
 import { animateChefMove } from "./animateChefMove";
 import { animateResourcePickup } from "./animateResourcePickup";
+import { animateChefWork } from "./animateChefWork";
 
 function wait(milliseconds: number): Promise<void> {
     return new Promise((resolve) => {
@@ -33,6 +34,11 @@ export async function presentExecutionEvent(kitchen:THREE.Group, event: Executio
         }
 
         await animateResourcePickup(kitchen, resourceId, event.chefId);
+        return;
+    }
+
+    if (operationType == "prepare-dish") {
+        await animateChefWork(kitchen, event.chefId);
         return;
     }
     await wait(400);
