@@ -1,57 +1,46 @@
 import * as THREE from "three";
-import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
+import { createIngredient } from "./createIngredient";
 
-export function createCounter() : THREE.Group {
+export function createCounter(
+    id: "counter-a" | "counter-b",
+    knifeCabinetOffsetX: number
+) : THREE.Group {
     const counter = new THREE.Group();
+    counter.name = id;
 
-    const baseHeight = 1.2;
-    const topHeight = 0.18;
+    const worktopHeight = 1.2;
+    const cabinet = createIngredient(
+        "/assets/furniture/kitchenCabinet.glb",
+        worktopHeight
+    );
+    cabinet.name = `${id}:cabinet`;
 
-    const baseGeometry = new RoundedBoxGeometry(
-        3,
-        baseHeight,
-        0.7,
-        4,
-        0.1
+    const cuttingBoard = createIngredient(
+        "/assets/food/cutting-board.glb",
+        0.08
     );
 
-    const baseMaterial = new THREE.MeshStandardMaterial({
-        color: "#a85f37",
-        roughness: 0.8,
-    });
-
-    const base = new THREE.Mesh(
-        baseGeometry,
-        baseMaterial
+    cuttingBoard.name = `${id}:cutting-board`;
+    cuttingBoard.position.set(
+        0,
+        worktopHeight,
+        0
     );
-    base.position.y = baseHeight / 2;
-    base.castShadow = true;
-    base.receiveShadow = true;
+    cuttingBoard.rotation.y = Math.PI / 2;
 
-    const topGeometry = new RoundedBoxGeometry(
-        3.2, 
-        topHeight,
-        0.9,
-        4,
-        0.12
+    const knife = createIngredient(
+        "/assets/food/cooking-knife.glb",
+        0.06
     );
 
-    const topMaterial = new THREE.MeshStandardMaterial({
-        color: "#f4d4ad",
-        roughness: 0.72,
-    });
-
-    const top = new THREE.Mesh(
-        topGeometry,
-        topMaterial
+    knife.name = `${id}:knife`;
+    knife.position.set(
+        knifeCabinetOffsetX,
+        worktopHeight,
+        0
     );
+    knife.rotation.y = Math.PI / 2;
 
-    top.position.y = baseHeight + topHeight / 2;
-    top.castShadow = true;
-    top.receiveShadow = true;
-
-    counter.add(base);
-    counter.add(top);
-
+    counter.add(cabinet, knife, cuttingBoard);
     return counter;
 }
