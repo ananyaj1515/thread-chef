@@ -13,7 +13,7 @@ import type { ExecutionEvent, ScheduleEntry } from "./game/engine";
 import { level0 } from "./game/levels/level0";
 import { runPlayback } from "./game/playback/runPlayback";
 import { presentExecutionEvent } from "./game/presentation/presentExecutionEvent";
-
+import { resetKitchenPresentations } from "./game/presentation/resetKitchenPresentation";
 const app = document.querySelector<HTMLDivElement>("#app");
 
 if (!app) {
@@ -51,6 +51,7 @@ const planningPanel = algorithmPanel;
 
 let schedule: ScheduleEntry[] = [];
 let isPlaying = false;
+let isPlaybackFinished = false;
 let activeInstructionId: string | null = null;
 let playbackMessage = "Build a complete schedule to start playback.";
 
@@ -65,11 +66,12 @@ const executionTimeline = timelinePanel;
 
 function renderPlanningInterface(): void {
   const hasEntries = schedule.length > 0;
-  const canPlay = isScheduleComplete(level0, schedule);
+  const canPlay = isScheduleComplete(level0, schedule) && !isPlaybackFinished;
+  const canEdit = hasEntries && !isPlaying && !isPlaybackFinished;
 
   planningPanel.innerHTML = `
     <h2>Plan the shift </h2>
-    ${renderPlanningPanel(level0, schedule, isPlaying)}
+    ${renderPlanningPanel(level0, schedule, isPlaying || isPlaybackFinished)}
   `;
 
   executionTimeline.innerHTML = `
@@ -80,14 +82,17 @@ function renderPlanningInterface(): void {
       </div>
 
       <div class="planning-controls">
-        <button type="button" data-action="undo" ${hasEntries && !isPlaying ? "" : "disabled"}>
+        <button type="button" data-action="undo" ${canEdit ? "" : "disabled"}>
           Undo
         </button>
-        <button type="button" data-action="clear" ${hasEntries && !isPlaying ? "" : "disabled"}>
+        <button type="button" data-action="clear"  ${canEdit ? "" : "disabled"}>
           Clear
         </button>
         <button type="button" class="play-button" data-action="play" ${canPlay && !isPlaying ? "" : "disabled"}>
           ${isPlaying ? "Playing…" : "Play"}
+        </button>
+        <button type="button" data-action="reset" ${isPlaybackFinished&& !isPlaying ? "": "disabled"}>
+          Reset
         </button>
       </div>
     </header>
@@ -162,6 +167,7 @@ async function playCurrentSchedule(): Promise<void> {
   );
 
   isPlaying = false;
+  isPlaybackFinished = true;
   activeInstructionId = null;
   playbackMessage = result.state.phase === "completed"
     ? "Shift completed successfully."
@@ -193,6 +199,14 @@ executionTimeline.addEventListener("click", (event) => {
       break;
     case "play":
       void playCurrentSchedule();
+      break;
+    case "reset":
+      resetKitchenPresentations(kitchen);
+      schedule = clearSchedule();
+      isPlaying = false;
+      isPlaybackFinished = false;
+      playbackMessage = "Build a complete schedule to begin simulation";
+      renderPlanningInterface();
       break;
   }
 });
