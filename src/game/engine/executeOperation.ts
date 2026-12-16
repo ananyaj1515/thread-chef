@@ -149,6 +149,9 @@ export function executeOperation(
     }
     case "finish": {
       nextChef = advanceChef(chefState, { status: "finished" });
+      details = {
+        locationId: chefState.locationId,
+      };
       break;
     }
   }

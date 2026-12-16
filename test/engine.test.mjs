@@ -75,6 +75,20 @@ test("a complete Level 0 schedule executes all four operation types", () => {
   assert.equal(chefAPrepareEvent.details.locationId, "counter-a");
   assert.equal(chefBPrepareEvent.details.resourceId, "broccoli");
   assert.equal(chefBPrepareEvent.details.locationId, "counter-b");
+
+  const chefAFinishEvent = result.events.find(
+    (event) =>
+      event.chefId === "chef-a" &&
+      event.details.operationType === "finish",
+  );
+  const chefBFinishEvent = result.events.find(
+    (event) =>
+      event.chefId === "chef-b" &&
+      event.details.operationType === "finish",
+  );
+
+  assert.equal(chefAFinishEvent.details.locationId, "counter-a");
+  assert.equal(chefBFinishEvent.details.locationId, "counter-b");
 });
 
 test("a rejected resource operation is atomic and records an explanation", () => {

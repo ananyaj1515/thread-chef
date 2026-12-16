@@ -37,16 +37,21 @@ export function resetKitchenPresentations(kitchen: THREE.Group): void {
         resource.visible = true;
         delete resource.userData.carriedBy;
 
-        const choppedObjects: THREE.Object3D[] = [];
+    }
 
-        kitchen.traverse((object) => {
-            if (object.name.startsWith("chopped")) {
-                choppedObjects.push(object)
-            }
-        });
+    const transientObjects: THREE.Object3D[] = [];
 
-        for (const choppedObject of choppedObjects) {
-            choppedObject.removeFromParent();
+    kitchen.traverse((object) => {
+        if (
+            object.name.startsWith("chopped:") ||
+            object.name.startsWith("dish:") ||
+            object.name.startsWith("completion:")
+        ) {
+            transientObjects.push(object);
         }
+    });
+
+    for (const transientObject of transientObjects) {
+        transientObject.removeFromParent();
     }
 }

@@ -3,6 +3,7 @@ import type { ExecutionEvent } from "../engine";
 import { animateChefMove } from "./animateChefMove";
 import { animateResourcePickup } from "./animateResourcePickup";
 import { animatePrepareDish } from "./animatePrepareDish";
+import { animateChefFinish } from "./animateChefFinish";
 
 function wait(milliseconds: number): Promise<void> {
     return new Promise((resolve) => {
@@ -46,6 +47,16 @@ export async function presentExecutionEvent(kitchen:THREE.Group, event: Executio
         }
 
         await animatePrepareDish(kitchen, event.chefId, resourceId, counterId);
+        return;
+    }
+
+    if (operationType == "finish") {
+        const counterId = event.details.locationId;
+        if (typeof counterId !== "string") {
+            throw new Error("Finish event is missing its counter ID");
+        }
+
+        await animateChefFinish(kitchen, event.chefId, counterId);
         return;
     }
     await wait(400);
